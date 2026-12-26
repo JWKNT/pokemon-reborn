@@ -145,6 +145,10 @@ test('the video page embeds one privacy-enhanced player beside the YouTube chapt
   assert.match(html, /<script src="\/pokemon-reborn\/assets\/video\.js\?v=[^"]+" defer><\/script>/);
   const links = [...html.matchAll(/<a class="chapter-link" href="https:\/\/www\.youtube\.com\/watch\?v=EYW0uMI1gCc(?:&amp;t=(\d+)s)?" data-chapter-start="(\d+)"/g)];
   assert.equal(links.length, 32);
+  const widths = Array.from(html.matchAll(/--seconds:(\d+)/g), m => Number(m[1]));
+  assert.deepEqual(widths, video.chapters.map((chapter, i) =>
+    (video.chapters[i + 1]?.start ?? video.seconds) - chapter.start));
+  assert.equal(widths.reduce((a, b) => a + b, 0), video.seconds);
   assert.deepEqual(links.map(m => Number(m[2])), video.chapters.map(c => c.start));
   for (const [, t, start] of links) assert.equal(Number(t || 0), Number(start));
   assert.match(html, /data-chapter-start="0" aria-current="true"><span class="chapter-time">0:00<\/span><span class="chapter-name">Intro<\/span><span class="chapter-length">3:51<\/span>/);

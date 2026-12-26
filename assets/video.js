@@ -7,6 +7,10 @@
   if (!frame || !links.length) return;
   const origin = new URL(frame.src).origin;
   const starts = links.map(link => Number(link.dataset.chapterStart));
+  const segments = [...document.querySelectorAll('.chapter-strip > span')];
+  const chapterName = document.getElementById('current-chapter');
+  const range = document.getElementById('chapter-range');
+  let selected = 0;
   let ready = false;
 
   // With enablejsapi=1, the player accepts JSON commands through postMessage.
@@ -14,10 +18,17 @@
   const command = (func, args = []) => post({ event: 'command', func, args });
 
   function mark(index) {
-    links.forEach((link, i) => {
-      if (i === index) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
-    });
+    if (index === selected) return;
+    links[selected].removeAttribute('aria-current');
+    segments[selected].removeAttribute('data-current');
+    selected = index;
+    const link = links[index];
+    link.setAttribute('aria-current', 'true');
+    segments[index].setAttribute('data-current', '');
+    chapterName.textContent = link.querySelector('.chapter-name').textContent;
+    const start = link.querySelector('.chapter-time').textContent;
+    const end = links[index + 1]?.querySelector('.chapter-time') ?? document.querySelector('.player-length');
+    range.textContent = `${start} – ${end.textContent}`;
   }
   const chapterAt = time => {
     let i = 0;

@@ -240,6 +240,23 @@
 .reborn-main.video-page { width: var(--site-frame-width, min(72rem, calc(100% - 2 * var(--gutter, 1.5rem)))); }
 .video-layout { display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(17rem, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start; margin-top: 1.75rem; }
 .player-section { min-width: 0; }
+/* Keep the player beside later chapters when there is room for the full frame. */
+@media (min-width: 53.01rem) and (min-height: 42rem) {
+  .player-section { position: sticky; top: 1.25rem; }
+}
+.chapter-position {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  margin-top: 1rem;
+}
+#current-chapter { font: 700 1.125rem/1.35 var(--display); color: var(--blue-dark); }
+#chapter-range { font: var(--text-ui)/1.4 var(--mono); color: var(--muted-strong); }
+.chapter-strip { display: flex; flex-basis: 100%; height: .5rem; }
+.chapter-strip span { flex: var(--seconds) 1 0; background: var(--line-strong); box-shadow: inset 1px 0 var(--paper); }
+.chapter-strip [data-current] { background: var(--blue); }
 .player-title { margin: 0 0 .75rem; font: 700 1.35rem/1.3 var(--display); overflow-wrap: anywhere; }
 .player-frame { aspect-ratio: 16 / 9; background: #131419; }
 .player-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
@@ -252,7 +269,12 @@
 .chapter-time, .chapter-length { color: var(--muted); font: var(--text-ui)/1.6 var(--mono); font-variant-numeric: tabular-nums; }
 .chapter-name { font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere; }
 .chapter-link:hover .chapter-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
-.chapter-link[aria-current="true"] { color: var(--blue-dark); }
+.chapter-link[aria-current="true"] {
+  color: var(--blue-dark);
+  background: var(--surface-blue);
+  box-shadow: -.5rem 0 var(--surface-blue), -.65rem 0 var(--blue);
+}
+.chapter-link[aria-current="true"] .chapter-name { font-weight: 700; }
 .chapter-link[aria-current="true"] .chapter-time { color: var(--blue); font-weight: 700; }
 @media (max-width: 53rem) { .video-layout { grid-template-columns: minmax(0, 1fr); } }
 
