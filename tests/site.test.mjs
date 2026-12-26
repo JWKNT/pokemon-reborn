@@ -24,6 +24,21 @@ test('committed pages are the deterministic build of the committed data', () => 
   }
 });
 
+test('the overview links only to populated file groups and shows each group size', () => {
+  const index = files.get('index.html');
+  for (const dir of ['notes', 'scripts']) {
+    const page = files.get(`${dir}/index.html`);
+    for (const task of reasoning.tasks) {
+      const count = Object.values(provenance.placements[dir]).filter(p => p.task === task.n).length;
+      const href = `href="/pokemon-reborn/${dir}/#g-${task.n}"`;
+      assert.equal(index.includes(href), count > 0);
+      if (!count) continue;
+      assert.ok(page.includes(`id="g-${task.n}"`));
+      assert.ok(index.split(href)[1].split('</a>')[0].endsWith(`>${count}`));
+    }
+  }
+});
+
 test('reasoning keeps every timestamped message and nothing but the messages', () => {
   assert.equal(reasoning.tasks.length, 31);
   assert.equal(reasoning.tasks.reduce((n, t) => n + t.messages.length, 0), provenance.counts.messages);
