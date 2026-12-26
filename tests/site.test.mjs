@@ -59,6 +59,20 @@ test('reasoning keeps every timestamped message and nothing but the messages', (
   assert.match(page, /<li class="message" id="m1"><a class="message-time" href="#m1"><time datetime="2026-09-19T13:45:53-04:00">13:45:53<\/time><\/a>/);
 });
 
+test('multi-day transcripts link the exact message counts to their dates', () => {
+  for (const task of reasoning.tasks) {
+    const page = files.get(`reasoning/${String(task.n).padStart(2, '0')}/index.html`);
+    const dates = task.messages.map(m => m.time.slice(0, 10));
+    const days = [...new Set(dates)];
+    const links = [...page.matchAll(/href="#d-([\d-]+)"><span>[^<]+<\/span><span>([\d,]+) messages?</g)];
+    assert.deepEqual(links.map(m => m[1]), days.length > 1 ? days : []);
+    for (const [, date, total] of links) {
+      assert.equal(Number(total.replaceAll(',', '')), dates.filter(d => d === date).length);
+      assert.ok(page.includes(`id="d-${date}"`));
+    }
+  }
+});
+
 test('the reasoning index counts each EDT timestamp once and uses a common scale', () => {
   const rows = [...files.get('reasoning/index.html').matchAll(/<div class="hourly"[^>]*>(.*?)<\/div>/g)];
   assert.equal(rows.length, reasoning.tasks.length);
