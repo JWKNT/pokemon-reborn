@@ -59,6 +59,23 @@ test('reasoning keeps every timestamped message and nothing but the messages', (
   assert.match(page, /<li class="message" id="m1"><a class="message-time" href="#m1"><time datetime="2026-09-19T13:45:53-04:00">13:45:53<\/time><\/a>/);
 });
 
+test('the reasoning index counts each EDT timestamp once and uses a common scale', () => {
+  const rows = [...files.get('reasoning/index.html').matchAll(/<div class="hourly"[^>]*>(.*?)<\/div>/g)];
+  assert.equal(rows.length, reasoning.tasks.length);
+  const expected = reasoning.tasks.map(t => Array.from({ length: 24 }, (_, h) =>
+    t.messages.filter(m => Number(m.time.slice(11, 13)) === h).length));
+  const maximum = Math.max(...expected.flat());
+  rows.forEach(([, row], index) => {
+    const bars = [...row.matchAll(/title="(\d+):00 EDT · ([\d,]+) messages?" style="--amount:([\d.]+)%"/g)];
+    assert.equal(bars.length, 24);
+    bars.forEach(([, label, count, height], hour) => {
+      assert.equal(Number(label), hour);
+      assert.equal(Number(count.replaceAll(',', '')), expected[index][hour]);
+      assert.equal(height, (expected[index][hour] * 100 / maximum).toFixed(2));
+    });
+  });
+});
+
 test('the selection holds planning notes and gameplay scripts, not media work or copied guides', () => {
   assert.equal(notes.length, 195);
   assert.equal(scripts.length, 1197);
