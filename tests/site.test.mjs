@@ -26,12 +26,15 @@ test('committed pages are the deterministic build of the committed data', () => 
 
 test('the overview links only to populated file groups and shows each group size', () => {
   const index = files.get('index.html');
+  const counts = [...index.matchAll(/class="message-count">([\d,]+)<\/span>/g)].map(m => Number(m[1].replaceAll(',', '')));
+  assert.deepEqual(counts, reasoning.tasks.map(t => t.messages.length));
   for (const dir of ['notes', 'scripts']) {
     const page = files.get(`${dir}/index.html`);
     for (const task of reasoning.tasks) {
       const count = Object.values(provenance.placements[dir]).filter(p => p.task === task.n).length;
       const href = `href="/pokemon-reborn/${dir}/#g-${task.n}"`;
       assert.equal(index.includes(href), count > 0);
+      assert.equal(page.includes(`href="#g-${task.n}"`), count > 0);
       if (!count) continue;
       assert.ok(page.includes(`id="g-${task.n}"`));
       assert.ok(index.split(href)[1].split('</a>')[0].endsWith(`>${count}`));

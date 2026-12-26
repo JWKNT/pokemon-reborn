@@ -7,7 +7,7 @@
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 
 /* Overview: the task links go to the corresponding entries in both indexes. */
-.overview { width:var(--site-frame-width); display:grid; grid-template-columns:minmax(0, 1fr); gap:1.25rem; padding-top:2rem; }
+.overview { container-type:inline-size; width:var(--site-frame-width); display:grid; grid-template-columns:minmax(0, 1fr); gap:1.25rem; padding-top:2rem; }
 .record h1, .task-index h2 { margin:0 0 1.25rem; }
 .record .lede { font-family:var(--reading); font-size:1.125rem; }
 .task-index h2 { grid-column:1 / -1; font-size:1.5rem; line-height:1.3; margin-bottom:.75rem; }
@@ -16,12 +16,28 @@
 .task-index .num a { display:inline-block; min-width:2.25rem; text-underline-offset:.2em; }
 .task-index .no-files { color:var(--muted); }
 .task-table tr:focus-within, .task-table tbody tr:hover { background:var(--surface); }
-@media (min-width:60rem) {
+@container (min-width:60rem) {
+  .message-count { display:inline-block; min-width:5ch; }
+  .message-volume {
+    display:inline-block;
+    vertical-align:middle;
+    width:4rem;
+    height:.3rem;
+    margin-right:.25rem;
+    background:var(--line);
+  }
+  .message-volume::before {
+    content:"";
+    display:block;
+    width:var(--share);
+    height:100%;
+    background:var(--blue);
+  }
   .record, .task-index { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:clamp(2rem,4vw,4rem); align-items:start; }
   .record h1 { margin-bottom:.8rem; }
   .task-index table + table { margin-top:0; }
 }
-@media (max-width:30rem) {
+@container (max-width:30rem) {
   .task-index :is(th, td) { padding:.45rem .25rem; }
   .task-index .task-table :is(th, td) { white-space:normal; overflow-wrap:anywhere; }
 }
@@ -54,6 +70,54 @@
 .task-pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); font: var(--text-ui)/1.5 var(--ui, var(--serif)); }
 
 /* Notes and scripts: one native disclosure per file. */
+.reborn-main.file-page { container-type:inline-size; width:var(--site-frame-width, min(74rem, calc(100% - 5rem))); }
+.file-directory {
+  display:grid;
+  grid-template-columns:13.5rem minmax(0,1fr);
+  gap:2.5rem;
+  align-items:start;
+}
+.task-jumps {
+  position:sticky;
+  top:1.5rem;
+  margin-top:1.5rem;
+  font:var(--text-ui)/1.5 var(--ui);
+}
+.task-jumps span {
+  display:block;
+  padding-bottom:.45rem;
+  border-bottom:1px solid var(--line-strong);
+  font:700 1.12rem/1.3 var(--display);
+}
+.task-jumps div {
+  display:grid;
+  grid-template-columns:repeat(5, minmax(0,1fr));
+  gap:.125rem;
+  margin-top:.5rem;
+}
+.task-jumps div a {
+  padding:.45rem 0;
+  color:var(--muted-strong);
+  font-family:var(--mono);
+  text-align:center;
+  text-decoration:none;
+  font-variant-numeric:tabular-nums;
+}
+.task-jumps div a:hover, .task-jumps div a:focus-visible, .task-jumps div a[aria-current] {
+  color:var(--blue-dark);
+  background:var(--surface-blue);
+  text-decoration:underline;
+}
+.back-to-files { display:inline-block; margin-top:1rem; }
+.file-groups { min-width:0; grid-column:-2; }
+@media (max-height:32rem) { .task-jumps { position:static; } }
+@container (max-width:62rem) {
+  .file-directory { display:block; }
+  .task-jumps { position:static; }
+  .task-jumps div { grid-template-columns:repeat(auto-fit,minmax(min(2.5rem,100%),1fr)); }
+  .back-to-files { display:none; }
+}
+@media print { .task-jumps { display:none; } .file-directory { display:block; } }
 .listing-tools { margin: 1.25rem 0 0; align-items:center; }
 .listing-tools .ui-field--search { flex: 1 1 26rem; }
 .listing-count { margin: 0; color: var(--muted); font: var(--text-ui)/1.5 var(--ui, var(--serif)); }
@@ -75,6 +139,9 @@
 .listing-summary { grid-column: 2 / -1; color: var(--muted-strong); font: var(--text-ui)/1.45 var(--ui, var(--serif)); }
 .listing-body { padding: .2rem 0 1.25rem 1.75rem; }
 .listing-body > .note-body { max-width: var(--measure); }
+.listing[open] > summary .listing-name { color: var(--blue-dark); }
+.listing-fallback a { overflow-wrap: anywhere; }
+.listing[data-loaded="true"] .listing-fallback a { color: var(--blue-dark); }
 .listing-fallback, .listing-status { margin: 0 0 .5rem; color: var(--muted); font: var(--text-ui)/1.5 var(--ui, var(--serif)); }
 
 /* Note text keeps the author's line breaks and tables. */

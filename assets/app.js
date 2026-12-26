@@ -16,7 +16,8 @@
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const fragment = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('[data-fragment]');
       if (!fragment) throw new Error('No listing in the response');
-      body.replaceChildren(document.importNode(fragment, true));
+      // Keep the original direct link available after the inline preview loads.
+      body.replaceChildren(body.querySelector('.listing-fallback'), document.importNode(fragment, true));
       details.dataset.loaded = 'true';
       window.JehlpUI?.enhance(body);
     } catch {
@@ -35,6 +36,10 @@
   // A link to #file opens that file's panel.
   function openFromHash() {
     const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (target?.matches('[data-filter-group] > h2') && target.parentElement.hidden) {
+      clearFilter();
+      target.scrollIntoView({ block: 'start' });
+    }
     if (!target?.matches('details[data-src]')) return;
     const item = target.closest('[data-filter-item]');
     if (item?.hidden) clearFilter();
@@ -47,7 +52,27 @@
   const count = tools?.querySelector('[data-filter-count]');
   const items = [...document.querySelectorAll('[data-filter-item]')].map(item => ({ item, text: item.querySelector('summary').textContent.toLowerCase() }));
   const groups = [...document.querySelectorAll('[data-filter-group]')];
+  const jumps = document.querySelector('.task-jumps');
+  const links = new Map([...document.querySelectorAll('.task-jumps a[href^="#g-"]')].map(link => [link.hash.slice(1), link]));
   const total = items.length.toLocaleString('en-US');
+
+  // Follow the first visible task as the reader moves through the file list.
+  let frame, active;
+  function highlightTask() {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const group = groups.find(group => !group.hidden && group.getBoundingClientRect().bottom > 32);
+      const current = links.get(group?.getAttribute('aria-labelledby'));
+      if (active !== current) {
+        active?.removeAttribute('aria-current');
+        current?.setAttribute('aria-current', 'location');
+        active = current;
+      }
+    });
+  }
+  window.addEventListener('scroll', highlightTask, { passive: true });
+  window.addEventListener('resize', highlightTask);
   function filter() {
     const query = input.value.trim().toLowerCase();
     let shown = 0;
@@ -55,7 +80,13 @@
       item.hidden = Boolean(query) && !text.includes(query);
       if (!item.hidden) shown++;
     }
-    for (const group of groups) group.hidden = !group.querySelector('[data-filter-item]:not([hidden])');
+    for (const group of groups) {
+      group.hidden = !group.querySelector('[data-filter-item]:not([hidden])');
+      const link = links.get(group.getAttribute('aria-labelledby'));
+      if (link) link.hidden = group.hidden;
+    }
+    if (jumps) jumps.hidden = !shown;
+    highlightTask();
     count.textContent = query ? `${shown.toLocaleString('en-US')} of ${total} shown` : `${total} files`;
   }
   function clearFilter() {
