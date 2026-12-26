@@ -196,7 +196,21 @@
 .listing > summary:hover .listing-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
 .listing-name { font: 600 .9rem/1.45 var(--mono); overflow-wrap: anywhere; }
 .listing-meta { color: var(--muted); font: var(--text-meta)/1.5 var(--ui, var(--serif)); white-space: nowrap; text-align: right; }
-.listing-summary { grid-column: 2 / -1; color: var(--muted-strong); font: var(--text-ui)/1.45 var(--ui, var(--serif)); }
+.file-groups { container-type: inline-size; }
+@container (min-width: 44rem) {
+  .listing-meta {
+    display: grid;
+    grid-template-columns: 6rem 7rem 11rem;
+    gap: 1rem;
+    align-items: baseline;
+    font-size: var(--text-ui);
+    font-variant-numeric: tabular-nums;
+  }
+  .listing-meta > [aria-hidden] { display: none; }
+  .listing-meta > :first-child { color: var(--muted-strong); text-align: left; }
+  .listing-size { font: var(--text-meta)/1.5 var(--mono); color: var(--blue-dark); }
+}
+.listing-summary { grid-column: 2 / -1; overflow-wrap: anywhere; color: var(--muted-strong); font: var(--text-ui)/1.45 var(--ui, var(--serif)); }
 .listing-body { padding: .2rem 0 1.25rem 1.75rem; }
 .listing-body > .note-body { max-width: var(--measure); }
 .listing[open] > summary .listing-name { color: var(--blue-dark); }
